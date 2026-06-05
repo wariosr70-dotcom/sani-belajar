@@ -9,12 +9,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sani Belajar">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='5[...]
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='50%' y='60%' font-size[...]
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@4.1.0/dist/tesseract.min.js"></script>
 <title>Sani Belajar - Asisten Belajar</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; width: 100%; overflow: hidden; }
+  
   body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -29,6 +29,7 @@
     right: 0;
     bottom: 0;
   }
+
   .container {
     max-width: 900px;
     margin: 0 auto;
@@ -42,6 +43,8 @@
     max-height: 95vh;
     margin: 10px;
   }
+
+  /* Header */
   header {
     background: linear-gradient(135deg, #4facfe, #00f2fe);
     color: #fff;
@@ -55,12 +58,13 @@
     min-height: 55px;
   }
   header h1 { font-size: 20px; margin: 0; flex: 1; font-weight: 700; }
+  
   .header-buttons {
     display: flex;
     gap: 8px;
     flex-shrink: 0;
   }
-  .float-btn, .install-btn {
+  .float-btn, .install-btn, .mode-btn {
     background: rgba(255,255,255,0.3);
     border: none;
     color: #fff;
@@ -74,53 +78,249 @@
     justify-content: center;
     transition: all 0.2s;
     flex-shrink: 0;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
   }
-  .float-btn:active, .install-btn:active {
+  .float-btn:active, .install-btn:active, .mode-btn:active {
     background: rgba(255,255,255,0.6);
     transform: scale(0.95);
   }
+
+  /* Tab Switch */
+  .mode-selector {
+    display: flex;
+    gap: 8px;
+    padding: 10px 20px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #e0e0e0;
+    flex-shrink: 0;
+  }
+  .mode-tab {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    background: #e0e0e0;
+    color: #333;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 12px;
+  }
+  .mode-tab.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+  }
+
+  /* Content Area */
   .content {
     padding: 15px 20px;
     overflow-y: auto;
     flex: 1;
     -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
   }
-  label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 8px;
-    color: #444;
-    margin-top: 10px;
-    font-size: 14px;
+
+  /* Chat Interface */
+  .chat-container {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
   }
-  label:first-of-type { margin-top: 0; }
-  textarea {
-    width: 100%;
-    min-height: 90px;
+  .chat-container.active {
+    display: flex;
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 10px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    min-height: 200px;
+  }
+
+  .message {
+    padding: 10px 12px;
+    border-radius: 8px;
+    max-width: 80%;
+    word-wrap: break-word;
+    line-height: 1.4;
+    font-size: 13px;
+  }
+
+  .message.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    border-bottom-right-radius: 2px;
+  }
+
+  .message.bot {
+    align-self: flex-start;
+    background: #e8e8e8;
+    color: #333;
+    border-bottom-left-radius: 2px;
+  }
+
+  .message.bot.thinking {
+    font-style: italic;
+    color: #999;
+  }
+
+  .message.loading {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .message.loading span {
+    width: 8px;
+    height: 8px;
+    background: #667eea;
+    border-radius: 50%;
+    animation: bounce 1.4s infinite;
+  }
+
+  .message.loading span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .message.loading span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes bounce {
+    0%, 80%, 100% { opacity: 0.3; }
+    40% { opacity: 1; }
+  }
+
+  /* Input Area */
+  .input-area {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .input-area textarea {
+    flex: 1;
     padding: 10px;
     border: 2px solid #e0e0e0;
     border-radius: 8px;
-    font-size: 14px;
+    font-size: 13px;
+    font-family: inherit;
+    resize: none;
+    min-height: 50px;
+    max-height: 100px;
+    -webkit-appearance: none;
+  }
+
+  .input-area textarea:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+
+  .input-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .send-btn, .image-btn {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 11px;
+    transition: all 0.2s;
+  }
+
+  .send-btn:active, .image-btn:active {
+    transform: scale(0.95);
+  }
+
+  .image-btn {
+    background: linear-gradient(135deg, #43e97b, #38f9d7);
+  }
+
+  #imageInput {
+    display: none;
+  }
+
+  /* OCR Preview */
+  .ocr-preview {
+    background: #f0f0f0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 10px 0;
+    font-size: 12px;
+    max-height: 150px;
+    overflow-y: auto;
+    display: none;
+  }
+
+  .ocr-preview.show {
+    display: block;
+  }
+
+  .ocr-preview img {
+    max-width: 100%;
+    max-height: 120px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+
+  /* Analysis Mode */
+  .analysis-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .analysis-container.hidden {
+    display: none;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #444;
+    font-size: 13px;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 13px;
     font-family: inherit;
     resize: vertical;
-    transition: border 0.2s;
     -webkit-appearance: none;
-    -webkit-border-radius: 8px;
   }
-  textarea:focus { outline: none; border-color: #667eea; }
+
+  textarea:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+
   .buttons {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-    margin: 12px 0;
   }
+
   button {
     flex: 1;
-    min-width: 100px;
+    min-width: 80px;
     padding: 10px 12px;
     border: none;
     border-radius: 8px;
@@ -130,16 +330,18 @@
     transition: all 0.15s;
     color: #fff;
     -webkit-appearance: none;
-    -webkit-border-radius: 8px;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    user-select: none;
   }
-  button:active { transform: scale(0.98); opacity: 0.9; }
-  .btn-analyze  { background: linear-gradient(135deg, #667eea, #764ba2); }
+
+  button:active {
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+
+  .btn-analyze { background: linear-gradient(135deg, #667eea, #764ba2); }
   .btn-practice { background: linear-gradient(135deg, #f093fb, #f5576c); }
-  .btn-answer   { background: linear-gradient(135deg, #43e97b, #38f9d7); }
-  .btn-clear    { background: linear-gradient(135deg, #fa709a, #fee140); }
+  .btn-answer { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+  .btn-clear { background: linear-gradient(135deg, #fa709a, #fee140); }
+
   .result {
     background: #f7f9fc;
     border-left: 5px solid #667eea;
@@ -147,13 +349,18 @@
     border-radius: 8px;
     min-height: 100px;
     white-space: pre-wrap;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.6;
     word-break: break-word;
-    word-wrap: break-word;
     overflow-wrap: break-word;
   }
-  .result h3 { color: #667eea; margin-bottom: 8px; font-size: 14px; }
+
+  .result h3 {
+    color: #667eea;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+
   .badge {
     display: inline-block;
     background: #667eea;
@@ -163,6 +370,7 @@
     font-size: 11px;
     margin-bottom: 8px;
   }
+
   .toast {
     position: fixed;
     bottom: 20px;
@@ -176,153 +384,30 @@
     opacity: 0;
     transition: all 0.3s ease;
     z-index: 1000;
-    font-size: 13px;
+    font-size: 12px;
     max-width: 90%;
     text-align: center;
   }
-  .toast.show { 
-    opacity: 1; 
-    transform: translateX(-50%) translateY(0); 
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
   }
+
   .toast.warn { background: #e67e22; }
   .toast.info { background: #3498db; }
-  .toast.ok   { background: #27ae60; }
+  .toast.ok { background: #27ae60; }
 
-  /* Ad Modal */
-  .ad-modal {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
-    z-index: 10000;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-  }
-  .ad-modal.show {
-    display: flex;
-  }
-  .ad-content {
-    background: #fff;
-    border-radius: 12px;
-    padding: 20px;
-    text-align: center;
-    max-width: 400px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
-  }
-  .ad-content h2 {
-    color: #667eea;
-    margin-bottom: 15px;
-    font-size: 18px;
-  }
-  .ad-box {
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: #fff;
-    padding: 40px 20px;
-    border-radius: 8px;
-    margin: 15px 0;
-    font-weight: bold;
-    font-size: 16px;
-    min-height: 100px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-  }
-  .ad-close-btn {
-    background: #667eea;
-    color: #fff;
-    border: none;
-    padding: 12px 30px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 15px;
-    width: 100%;
-  }
-  .ad-close-btn:active {
-    transform: scale(0.98);
-    opacity: 0.9;
-  }
-  .ad-timer {
-    color: #666;
-    font-size: 12px;
-    margin-top: 10px;
-  }
+  .toast.error { background: #e74c3c; }
 
-  /* Floating Window Mode */
-  body.float-mode {
-    position: fixed;
-    top: 60px;
-    right: 15px;
-    width: 300px;
-    height: auto;
-    max-height: 550px;
-    padding: 0;
-    background: transparent;
-    z-index: 9999;
-    margin: 0;
-  }
-  body.float-mode .container {
-    max-height: 550px;
-    border-radius: 10px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-    max-width: 100%;
-    margin: 0;
-  }
-  body.float-mode header {
-    padding: 12px 15px;
-    cursor: move;
-    -webkit-user-select: none;
-    user-select: none;
-    border-radius: 10px 10px 0 0;
-    flex-shrink: 0;
-  }
-  body.float-mode header h1 {
-    font-size: 14px;
-    position: relative;
-  }
-  body.float-mode .install-btn { display: none; }
-  body.float-mode .content {
-    padding: 12px 15px;
-    max-height: 380px;
-    overflow-y: auto;
-  }
-  body.float-mode textarea {
-    min-height: 70px;
-    font-size: 12px;
-  }
-  body.float-mode button {
-    min-width: 90px;
-    padding: 8px 10px;
-    font-size: 11px;
-  }
-  body.float-mode .result {
-    min-height: 80px;
-    font-size: 11px;
-    padding: 10px;
-  }
-  body.float-mode .result h3 { font-size: 12px; }
-
-  /* Mobile Optimized */
+  /* Mobile */
   @media (max-width: 480px) {
-    body { padding: 0; }
-    .container { margin: 5px; border-radius: 12px; }
-    header { padding: 12px 15px; }
-    header h1 { font-size: 18px; }
-    .content { padding: 12px 15px; }
-    .buttons { gap: 6px; }
-    button { min-width: 90px; padding: 9px 10px; font-size: 11px; }
-    textarea { min-height: 80px; font-size: 13px; }
-    .result { font-size: 12px; padding: 10px; }
+    .container { margin: 5px; }
+    header h1 { font-size: 16px; }
+    .message { max-width: 85%; font-size: 12px; }
+    button { font-size: 11px; padding: 8px 10px; }
+    textarea { font-size: 12px; }
   }
-
-  /* Prevent zoom */
-  input, textarea, button { font-size: 16px !important; }
 </style>
 </head>
 <body>
@@ -334,377 +419,321 @@
         <button class="float-btn" id="floatBtn" title="Mengambang">↗️</button>
       </div>
     </header>
-    <div class="content">
-      <label for="soal">Masukkan soal:</label>
-      <textarea id="soal" placeholder="Contoh: 2, 4, 8, 16, ..."></textarea>
 
-      <div class="buttons">
-        <button class="btn-analyze"  onclick="analisis()">🔍 Analisis</button>
-        <button class="btn-practice" onclick="latihanBaru()">🎲 Latihan</button>
-        <button class="btn-answer"   onclick="tampilJawaban()">💡 Jawaban</button>
-        <button class="btn-clear"    onclick="bersihkan()">🗑️ Hapus</button>
-      </div>
-
-      <label>Hasil:</label>
-      <div id="hasil" class="result">Hasil analisis akan muncul di sini...</div>
+    <!-- Mode Selector -->
+    <div class="mode-selector">
+      <button class="mode-tab active" onclick="switchMode('chat')">💬 Chat</button>
+      <button class="mode-tab" onclick="switchMode('analysis')">🔍 Analisis</button>
     </div>
-  </div>
 
-  <!-- Ad Modal -->
-  <div id="adModal" class="ad-modal">
-    <div class="ad-content">
-      <h2>📢 Iklan</h2>
-      <div class="ad-box">
-        🎯 Google AdMob akan ditampilkan di sini<br>
-        <small style="font-size: 12px; margin-top: 10px;">Bantu support development aplikasi ini</small>
+    <!-- Main Content -->
+    <div class="content">
+      
+      <!-- Chat Mode -->
+      <div class="chat-container active" id="chatMode">
+        <div class="chat-messages" id="chatMessages"></div>
+        
+        <div class="ocr-preview" id="ocrPreview">
+          <img id="previewImage" style="display: none;">
+          <div id="ocrText" style="font-size: 11px; color: #666;"></div>
+        </div>
+
+        <div class="input-area">
+          <textarea id="chatInput" placeholder="Ketik soal atau tanya apapun..." rows="3"></textarea>
+          <div class="input-buttons">
+            <button class="send-btn" onclick="sendMessage()">📤 Kirim</button>
+            <button class="image-btn" onclick="triggerImageUpload()">📸 Foto</button>
+          </div>
+        </div>
+        <input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload(event)">
       </div>
-      <button class="ad-close-btn" onclick="closeAdModal()">Tutup</button>
-      <div class="ad-timer" id="adTimer"></div>
+
+      <!-- Analysis Mode -->
+      <div class="analysis-container" id="analysisMode">
+        <label for="soal">Masukkan soal:</label>
+        <textarea id="soal" placeholder="Contoh: 2, 4, 8, 16, ..."></textarea>
+
+        <div class="buttons">
+          <button class="btn-analyze" onclick="analisis()">🔍 Analisis</button>
+          <button class="btn-practice" onclick="latihanBaru()">🎲 Latihan</button>
+          <button class="btn-answer" onclick="tampilJawaban()">💡 Jawaban</button>
+          <button class="btn-clear" onclick="bersihkan()">🗑️ Hapus</button>
+        </div>
+
+        <label>Hasil:</label>
+        <div id="hasil" class="result">Hasil analisis akan muncul di sini...</div>
+      </div>
+
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
-<script>
-  // ============================================
-  // AD MANAGER - Timer 30 Menit
-  // ============================================
-  const AD_INTERVAL_MS = 30 * 60 * 1000; // 30 menit dalam milliseconds
-  const AD_LAST_SHOWN_KEY = 'sani_ad_last_shown';
+  <script>
+    // ============================================
+    // MODE SWITCHING
+    // ============================================
+    function switchMode(mode) {
+      document.querySelectorAll('.mode-tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.chat-container, .analysis-container').forEach(el => {
+        el.classList.remove('active', 'hidden');
+      });
 
-  function canShowAd() {
-    const lastShown = localStorage.getItem(AD_LAST_SHOWN_KEY);
-    if (!lastShown) return true;
-    
-    const lastShownTime = parseInt(lastShown);
-    const now = Date.now();
-    const timePassed = now - lastShownTime;
-    
-    return timePassed >= AD_INTERVAL_MS;
-  }
-
-  function showAdModal() {
-    if (!canShowAd()) {
-      const timeLeft = AD_INTERVAL_MS - (Date.now() - parseInt(localStorage.getItem(AD_LAST_SHOWN_KEY)));
-      const minutesLeft = Math.ceil(timeLeft / 60000);
-      console.log(`Ad will appear in ${minutesLeft} minutes`);
-      return;
-    }
-
-    const modal = document.getElementById('adModal');
-    modal.classList.add('show');
-    localStorage.setItem(AD_LAST_SHOWN_KEY, Date.now().toString());
-    
-    // Update timer display
-    updateAdTimer();
-  }
-
-  function closeAdModal() {
-    const modal = document.getElementById('adModal');
-    modal.classList.remove('show');
-  }
-
-  function updateAdTimer() {
-    const lastShown = localStorage.getItem(AD_LAST_SHOWN_KEY);
-    if (lastShown) {
-      const nextShowTime = parseInt(lastShown) + AD_INTERVAL_MS;
-      const now = Date.now();
-      const timeLeft = nextShowTime - now;
-      
-      if (timeLeft > 0) {
-        const minutes = Math.floor(timeLeft / 60000);
-        const seconds = Math.floor((timeLeft % 60000) / 1000);
-        document.getElementById('adTimer').textContent = 
-          `Iklan berikutnya muncul dalam: ${minutes}m ${seconds}s`;
+      if (mode === 'chat') {
+        document.querySelector('[onclick*="chat"]').classList.add('active');
+        document.getElementById('chatMode').classList.add('active');
+        document.getElementById('analysisMode').classList.add('hidden');
+      } else {
+        document.querySelector('[onclick*="analysis"]').classList.add('active');
+        document.getElementById('chatMode').classList.remove('active');
+        document.getElementById('analysisMode').classList.remove('hidden');
       }
     }
-  }
 
-  // Update timer setiap detik
-  setInterval(updateAdTimer, 1000);
+    // ============================================
+    // CHAT INTERFACE
+    // ============================================
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
 
-  // ============================================
-  // TRIGGER AD (contoh: setiap kali analisis)
-  // ============================================
-  function triggerAd() {
-    showAdModal();
-  }
+    function addMessage(text, type) {
+      const msgEl = document.createElement('div');
+      msgEl.className = `message ${type}`;
+      msgEl.textContent = text;
+      chatMessages.appendChild(msgEl);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
 
-  // ============================================
-  // ORIGINAL CODE
-  // ============================================
-  // Polyfill untuk browser lama
-  if (!Array.prototype.includes) {
-    Array.prototype.includes = function(searchElement) {
-      return this.indexOf(searchElement) !== -1;
-    };
-  }
+    function addLoadingMessage() {
+      const msgEl = document.createElement('div');
+      msgEl.className = 'message bot loading';
+      msgEl.innerHTML = '<span></span><span></span><span></span>';
+      msgEl.id = 'loadingMsg';
+      chatMessages.appendChild(msgEl);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
 
-  // Service Worker Registration (Android 5+)
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(function(err) {
-      console.log('SW registration optional:', err);
-    });
-  }
+    function removeLoadingMessage() {
+      const loading = document.getElementById('loadingMsg');
+      if (loading) loading.remove();
+    }
 
-  // Install PWA
-  let deferredPrompt;
-  const installBtn = document.getElementById('installBtn');
+    function sendMessage() {
+      const text = chatInput.value.trim();
+      if (!text) {
+        toast('Ketik soal dulu!', 'warn');
+        return;
+      }
 
-  window.addEventListener('beforeinstallprompt', function(e) {
-    e.preventDefault();
-    deferredPrompt = e;
-    installBtn.style.display = 'flex';
-  });
+      addMessage(text, 'user');
+      chatInput.value = '';
 
-  installBtn.addEventListener('click', function() {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function(choiceResult) {
-        if (choiceResult.outcome === 'accepted') {
-          console.log('User installed the app');
+      addLoadingMessage();
+      setTimeout(() => {
+        removeLoadingMessage();
+        const response = analyzeQuestion(text);
+        addMessage(response, 'bot');
+      }, 1000);
+    }
+
+    // ============================================
+    // IMAGE UPLOAD & TESSERACT OCR
+    // ============================================
+    function triggerImageUpload() {
+      document.getElementById('imageInput').click();
+    }
+
+    async function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const imgData = e.target.result;
+        
+        // Show preview
+        const preview = document.getElementById('ocrPreview');
+        const previewImg = document.getElementById('previewImage');
+        previewImg.src = imgData;
+        previewImg.style.display = 'block';
+        preview.classList.add('show');
+
+        // Start OCR
+        const ocrText = document.getElementById('ocrText');
+        ocrText.textContent = '🔄 Membaca gambar... tunggu sebentar';
+        
+        toast('🔄 Membaca gambar...', 'info');
+
+        try {
+          const result = await Tesseract.recognize(imgData, 'ind');
+          const extractedText = result.data.text;
+          
+          ocrText.textContent = `📝 Hasil baca:\n${extractedText}`;
+          chatInput.value = extractedText;
+          toast('✅ Gambar berhasil dibaca!', 'ok');
+        } catch (error) {
+          ocrText.textContent = '❌ Gagal membaca gambar. Coba lagi.';
+          toast('❌ Error membaca gambar', 'error');
+          console.error('OCR Error:', error);
         }
-        deferredPrompt = null;
-        installBtn.style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ============================================
+    // ANALYSIS LOGIC (Rule-Based)
+    // ============================================
+    const tips = {
+      "pola angka": "Perhatikan selisih antar angka, perkalian, pembagian, atau pola berulang. Coba hitung beda tiap suku atau rasio antar suku.",
+      "logika": "Cari hubungan sebab-akibat dan aturan tersembunyi. Gunakan prinsip silogisme: jika A→B dan B→C, maka A→C.",
+      "matematika": "Identifikasi operasi yang diperlukan (tambah, kurang, kali, bagi) dan susun persamaan dari informasi yang diketahui.",
+      "umum": "Pisahkan informasi penting. Tentukan apa yang DIKETAHUI dan apa yang DITANYA, lalu cari hubungannya."
+    };
+
+    const latihan = [
+      { soal: "2, 4, 8, 16, ...", jawaban: "32", penjelasan: "Setiap angka dikali 2." },
+      { soal: "1, 3, 6, 10, ...", jawaban: "15", penjelasan: "Selisih bertambah 1 (bilangan segitiga)." },
+      { soal: "5, 10, 20, 40, ...", jawaban: "80", penjelasan: "Setiap angka dikali 2." },
+      { soal: "1, 1, 2, 3, 5, 8, ...", jawaban: "13", penjelasan: "Deret Fibonacci: jumlah dua angka sebelumnya." },
+      { soal: "100, 81, 64, 49, ...", jawaban: "36", penjelasan: "Kuadrat dari 10, 9, 8, 7, 6." },
+      { soal: "Jika semua A adalah B dan semua B adalah C, maka A adalah ...", jawaban: "C", penjelasan: "Silogisme transitif." },
+      { soal: "Jika hari ini Senin, maka 10 hari lagi adalah hari ...", jawaban: "Kamis", penjelasan: "10 mod 7 = 3, Senin + 3 = Kamis." },
+      { soal: "3, 6, 11, 18, 27, ...", jawaban: "38", penjelasan: "Selisih bertambah 2 tiap suku (3,5,7,9,11)." }
+    ];
+
+    function analyzeQuestion(soal) {
+      if (!soal) return "Masukkan soal terlebih dahulu!";
+
+      const teks = soal.toLowerCase();
+      let kategori, petunjuk, ekstra = '';
+
+      const angka = soal.match(/-?\d+([.,]\d+)?/g);
+      const adaKoma = /,/.test(soal);
+      const adaTitikTiga = /\.\.\./.test(soal);
+
+      if ((adaKoma && angka && angka.length >= 3) || adaTitikTiga) {
+        kategori = 'Pola Angka';
+        petunjuk = tips["pola angka"];
+        if (angka && angka.length >= 3) {
+          const nums = angka.map(Number);
+          const beda = nums.slice(1).map(function(n, i) { return n - nums[i]; });
+          const rasio = nums.slice(1).map(function(n, i) { return nums[i] !== 0 ? (n / nums[i]).toFixed(2) : '-'; });
+          ekstra = '\nAngka: ' + nums.join(', ') + '\nSelisih: ' + beda.join(', ') + '\nRasio: ' + rasio.join(', ');
+          const semuaBedaSama = beda.every(function(b) { return b === beda[0]; });
+          const semuaRasioSama = rasio.every(function(r) { return r === rasio[0]; });
+          if (semuaBedaSama) ekstra += '\n→ Deret aritmatika (beda ' + beda[0] + ')\nSuku berikutnya: ' + (nums[nums.length-1] + beda[0]);
+          else if (semuaRasioSama && nums[0] !== 0) ekstra += '\n→ Deret geometri (rasio ' + rasio[0] + ')\nSuku berikutnya: ' + (nums[nums.length-1] * Number(rasio[0]));
+        }
+      } else if (/\bjika\b|\bmaka\b|\bsemua\b|\bsebagian\b/.test(teks)) {
+        kategori = 'Logika';
+        petunjuk = tips["logika"];
+      } else if (/[+\-*/×÷=]|tambah|kurang|kali|bagi|jumlah/.test(teks)) {
+        kategori = 'Matematika';
+        petunjuk = tips["matematika"];
+      } else {
+        kategori = 'Umum';
+        petunjuk = tips["umum"];
+      }
+
+      return `📌 KATEGORI: ${kategori}\n\n💡 PETUNJUK:\n${petunjuk}${ekstra ? '\n\n📊 ANALISIS:' + ekstra : ''}`;
+    }
+
+    // ============================================
+    // TRADITIONAL ANALYSIS MODE
+    // ============================================
+    function analisis() {
+      const soal = document.getElementById('soal').value.trim();
+      const hasil = document.getElementById('hasil');
+      if (!soal) {
+        toast('⚠️ Masukkan soal terlebih dahulu!', 'warn');
+        return;
+      }
+      hasil.innerHTML = '<h3>=== HASIL ANALISIS ===</h3>' + analyzeQuestion(soal).replace(/\n/g, '<br>');
+      toast('✅ Analisis selesai', 'ok');
+    }
+
+    function latihanBaru() {
+      const item = latihan[Math.floor(Math.random() * latihan.length)];
+      document.getElementById('soal').value = item.soal;
+      document.getElementById('hasil').innerHTML = '🎲 Soal latihan baru. Klik <b>Analisis</b> atau <b>Jawaban</b>.';
+      toast('🎲 Soal baru!', 'info');
+    }
+
+    function tampilJawaban() {
+      const soal = document.getElementById('soal').value.trim();
+      const item = latihan.find(function(x) { return x.soal === soal; });
+      const hasil = document.getElementById('hasil');
+      if (item) {
+        hasil.innerHTML = '<h3>💡 Jawaban</h3>' +
+          '<b>Soal:</b> ' + item.soal + '<br>' +
+          '<b>Jawaban:</b> ' + item.jawaban + '<br>' +
+          '<b>Penjelasan:</b> ' + item.penjelasan;
+        toast('💡 Jawaban ditampilkan', 'ok');
+      } else {
+        toast('ℹ️ Jawaban tidak tersedia', 'info');
+      }
+    }
+
+    function bersihkan() {
+      document.getElementById('soal').value = '';
+      document.getElementById('hasil').innerHTML = 'Hasil analisis akan muncul di sini...';
+      toast('🗑️ Dibersihkan', 'info');
+    }
+
+    // ============================================
+    // UTILITIES
+    // ============================================
+    function toast(msg, type) {
+      type = type || 'info';
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show ' + type;
+      setTimeout(function() {
+        t.className = 'toast ' + type;
+      }, 2500);
+    }
+
+    // Allow Enter to send
+    document.getElementById('chatInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function(err) {
+        console.log('SW registration optional:', err);
       });
     }
-  });
 
-  window.addEventListener('appinstalled', function() {
-    toast('✅ Aplikasi berhasil diinstal!', 'ok');
-    deferredPrompt = null;
-  });
+    // PWA Install
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
 
-  // Floating Window Control
-  let isFloating = false;
-  let offsetX = 0, offsetY = 0;
-  let startX = 0, startY = 0;
-  const floatBtn = document.getElementById('floatBtn');
-  const header = document.querySelector('header');
-  const body = document.body;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'flex';
+    });
 
-  floatBtn.addEventListener('click', toggleFloat);
-  
-  function toggleFloat() {
-    isFloating = !isFloating;
-    if (isFloating) {
-      body.classList.add('float-mode');
-      floatBtn.textContent = '⬅️';
-      floatBtn.title = 'Kembali normal';
-      enableDrag();
-      localStorage.setItem('floatMode', 'true');
-      toast('🪟 Mode mengambang aktif', 'ok');
-    } else {
-      body.classList.remove('float-mode');
-      floatBtn.textContent = '↗️';
-      floatBtn.title = 'Mengambang';
-      disableDrag();
-      localStorage.setItem('floatMode', 'false');
-      toast('📱 Mode normal', 'ok');
-    }
-  }
-
-  function enableDrag() {
-    header.addEventListener('mousedown', startDrag);
-    header.addEventListener('touchstart', startDrag, false);
-  }
-
-  function disableDrag() {
-    header.removeEventListener('mousedown', startDrag);
-    header.removeEventListener('touchstart', startDrag);
-  }
-
-  function startDrag(e) {
-    if (!isFloating) return;
-    if (e.touches && e.touches.length > 1) return;
-    
-    const rect = body.getBoundingClientRect();
-    
-    if (e.touches) {
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-    } else {
-      startX = e.clientX;
-      startY = e.clientY;
-    }
-    
-    offsetX = rect.left;
-    offsetY = rect.top;
-
-    if (e.touches) {
-      document.addEventListener('touchmove', drag, false);
-      document.addEventListener('touchend', stopDrag);
-    } else {
-      document.addEventListener('mousemove', drag);
-      document.addEventListener('mouseup', stopDrag);
-    }
-  }
-
-  function drag(e) {
-    if (!isFloating) return;
-    
-    let clientX, clientY;
-    
-    if (e.touches) {
-      clientX = e.touches[0].clientX;
-      clientY = e.touches[0].clientY;
-    } else {
-      clientX = e.clientX;
-      clientY = e.clientY;
-    }
-    
-    const moveX = clientX - startX;
-    const moveY = clientY - startY;
-    
-    const newTop = Math.max(0, offsetY + moveY);
-    const newLeft = Math.max(0, offsetX + moveX);
-    const maxLeft = window.innerWidth - 320;
-    const maxTop = window.innerHeight - 200;
-    
-    body.style.top = Math.min(newTop, maxTop) + 'px';
-    body.style.left = Math.min(newLeft, maxLeft) + 'px';
-    body.style.right = 'auto';
-  }
-
-  function stopDrag() {
-    document.removeEventListener('mousemove', drag);
-    document.removeEventListener('mouseup', stopDrag);
-    document.removeEventListener('touchmove', drag);
-    document.removeEventListener('touchend', stopDrag);
-  }
-
-  // Load float mode preference
-  window.addEventListener('load', function() {
-    const floatPref = localStorage.getItem('floatMode');
-    if (floatPref === 'true') {
-      floatBtn.click();
-    }
-  });
-
-  // Problem Tips
-  const tips = {
-    "pola angka": "Perhatikan selisih antar angka, perkalian, pembagian, atau pola berulang. Coba hitung beda tiap suku atau rasio antar suku.",
-    "logika": "Cari hubungan sebab-akibat dan aturan tersembunyi. Gunakan prinsip silogisme: jika A→B dan B→C, maka A→C.",
-    "matematika": "Identifikasi operasi yang diperlukan (tambah, kurang, kali, bagi) dan susun persamaan dari informasi yang diketahui.",
-    "umum": "Pisahkan informasi penting. Tentukan apa yang DIKETAHUI dan apa yang DITANYA, lalu cari hubungannya."
-  };
-
-  const latihan = [
-    { soal: "2, 4, 8, 16, ...", jawaban: "32", penjelasan: "Setiap angka dikali 2." },
-    { soal: "1, 3, 6, 10, ...", jawaban: "15", penjelasan: "Selisih bertambah 1 (bilangan segitiga)." },
-    { soal: "5, 10, 20, 40, ...", jawaban: "80", penjelasan: "Setiap angka dikali 2." },
-    { soal: "1, 1, 2, 3, 5, 8, ...", jawaban: "13", penjelasan: "Deret Fibonacci: jumlah dua angka sebelumnya." },
-    { soal: "100, 81, 64, 49, ...", jawaban: "36", penjelasan: "Kuadrat dari 10, 9, 8, 7, 6." },
-    { soal: "Jika semua A adalah B dan semua B adalah C, maka A adalah ...", jawaban: "C", penjelasan: "Silogisme transitif." },
-    { soal: "Jika hari ini Senin, maka 10 hari lagi adalah hari ...", jawaban: "Kamis", penjelasan: "10 mod 7 = 3, Senin + 3 = Kamis." },
-    { soal: "3, 6, 11, 18, 27, ...", jawaban: "38", penjelasan: "Selisih bertambah 2 tiap suku (3,5,7,9,11)." }
-  ];
-
-  function toast(msg, type) {
-    type = type || 'info';
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.className = 'toast show ' + type;
-    setTimeout(function() {
-      t.className = 'toast ' + type;
-    }, 2500);
-  }
-
-  function analisis() {
-    const soal = document.getElementById('soal').value.trim();
-    const hasil = document.getElementById('hasil');
-    if (!soal) {
-      toast('⚠️ Masukkan soal terlebih dahulu!', 'warn');
-      return;
-    }
-    
-    // TRIGGER AD SETIAP KALI ANALISIS
-    triggerAd();
-    
-    const teks = soal.toLowerCase();
-    let kategori, petunjuk, ekstra = '';
-
-    const angka = soal.match(/-?\d+([.,]\d+)?/g);
-    const adaKoma = /,/.test(soal);
-    const adaTitikTiga = /\.\.\./.test(soal);
-
-    if ((adaKoma && angka && angka.length >= 3) || adaTitikTiga) {
-      kategori = 'Pola Angka';
-      petunjuk = tips["pola angka"];
-      if (angka && angka.length >= 3) {
-        const nums = angka.map(Number);
-        const beda = nums.slice(1).map(function(n, i) { return n - nums[i]; });
-        const rasio = nums.slice(1).map(function(n, i) { return nums[i] !== 0 ? (n / nums[i]).toFixed(2) : '-'; });
-        ekstra = '\nAngka: ' + nums.join(', ') + '\nSelisih: ' + beda.join(', ') + '\nRasio: ' + rasio.join(', ');
-        const semuaBedaSama = beda.every(function(b) { return b === beda[0]; });
-        const semuaRasioSama = rasio.every(function(r) { return r === rasio[0]; });
-        if (semuaBedaSama) ekstra += '\n→ Deret aritmatika (beda ' + beda[0] + ')\nSuku berikutnya: ' + (nums[nums.length-1] + beda[0]);
-        else if (semuaRasioSama && nums[0] !== 0) ekstra += '\n→ Deret geometri (rasio ' + rasio[0] + ')\nSuku berikutnya: ' + (nums[nums.length-1] * Number(rasio[0]));
+    installBtn.addEventListener('click', function() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(choiceResult) {
+          if (choiceResult.outcome === 'accepted') {
+            console.log('User installed the app');
+          }
+          deferredPrompt = null;
+          installBtn.style.display = 'none';
+        });
       }
-    } else if (/\bjika\b|\bmaka\b|\bsemua\b|\bsebagian\b/.test(teks)) {
-      kategori = 'Logika';
-      petunjuk = tips["logika"];
-    } else if (/[+\-*/×÷=]|tambah|kurang|kali|bagi|jumlah/.test(teks)) {
-      kategori = 'Matematika';
-      petunjuk = tips["matematika"];
-    } else {
-      kategori = 'Umum';
-      petunjuk = tips["umum"];
-    }
+    });
 
-    hasil.innerHTML =
-      '<h3>=== HASIL ANALISIS ===</h3>' +
-      '<span class="badge">' + kategori + '</span>\n\n' +
-      '<b>📌 Petunjuk:</b>\n' + petunjuk +
-      (ekstra ? '\n\n<b>🔎 Analisis:</b>' + ekstra : '');
-    toast('✅ Analisis selesai', 'ok');
-  }
-
-  function latihanBaru() {
-    const item = latihan[Math.floor(Math.random() * latihan.length)];
-    document.getElementById('soal').value = item.soal;
-    document.getElementById('hasil').innerHTML = '🎲 Soal latihan baru. Klik <b>Analisis</b> atau <b>Jawaban</b>.';
-    toast('🎲 Soal baru!', 'info');
-  }
-
-  function tampilJawaban() {
-    const soal = document.getElementById('soal').value.trim();
-    const item = latihan.find(function(x) { return x.soal === soal; });
-    const hasil = document.getElementById('hasil');
-    if (item) {
-      hasil.innerHTML =
-        '<h3>💡 Jawaban</h3>' +
-        '<b>Soal:</b> ' + item.soal + '\n' +
-        '<b>Jawaban:</b> ' + item.jawaban + '\n' +
-        '<b>Penjelasan:</b> ' + item.penjelasan;
-      toast('💡 Jawaban ditampilkan', 'ok');
-    } else {
-      toast('ℹ️ Jawaban tidak tersedia', 'info');
-    }
-  }
-
-  function bersihkan() {
-    document.getElementById('soal').value = '';
-    document.getElementById('hasil').innerHTML = 'Hasil analisis akan muncul di sini...';
-    toast('🗑️ Dibersihkan', 'info');
-  }
-
-  // Prevent pinch zoom
-  document.addEventListener('touchmove', function(e) {
-    if (e.touches && e.touches.length > 1) {
-      e.preventDefault();
-    }
-  }, false);
-
-  // Prevent double tap zoom
-  let lastTouchEnd = 0;
-  document.addEventListener('touchend', function(e) {
-    const now = Date.now();
-    if (now - lastTouchEnd <= 300) {
-      e.preventDefault();
-    }
-    lastTouchEnd = now;
-  }, false);
-</script>
+    window.addEventListener('appinstalled', function() {
+      toast('✅ Aplikasi berhasil diinstal!', 'ok');
+    });
+  </script>
 </body>
 </html>
