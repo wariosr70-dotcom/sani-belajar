@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sani Belajar">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='50%' y='60%' font-size='100' text-anchor='middle' dominant-baseline='central' fill='white' font-family='Arial'>🧠</text></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='50%' y='60%' font-size='100' text-anchor='middle' dominant-baseline='central' fill='white' font-family='Arial'>🧠</text></svg>">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='5[...]
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='50%' y='60%' font-size[...]
 <title>Sani Belajar - Asisten Belajar</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -188,6 +188,72 @@
   .toast.info { background: #3498db; }
   .toast.ok   { background: #27ae60; }
 
+  /* Ad Modal */
+  .ad-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 10000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .ad-modal.show {
+    display: flex;
+  }
+  .ad-content {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    max-width: 400px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+  .ad-content h2 {
+    color: #667eea;
+    margin-bottom: 15px;
+    font-size: 18px;
+  }
+  .ad-box {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    padding: 40px 20px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-weight: bold;
+    font-size: 16px;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .ad-close-btn {
+    background: #667eea;
+    color: #fff;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 15px;
+    width: 100%;
+  }
+  .ad-close-btn:active {
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+  .ad-timer {
+    color: #666;
+    font-size: 12px;
+    margin-top: 10px;
+  }
+
   /* Floating Window Mode */
   body.float-mode {
     position: fixed;
@@ -284,9 +350,89 @@
     </div>
   </div>
 
+  <!-- Ad Modal -->
+  <div id="adModal" class="ad-modal">
+    <div class="ad-content">
+      <h2>📢 Iklan</h2>
+      <div class="ad-box">
+        🎯 Google AdMob akan ditampilkan di sini<br>
+        <small style="font-size: 12px; margin-top: 10px;">Bantu support development aplikasi ini</small>
+      </div>
+      <button class="ad-close-btn" onclick="closeAdModal()">Tutup</button>
+      <div class="ad-timer" id="adTimer"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
 <script>
+  // ============================================
+  // AD MANAGER - Timer 30 Menit
+  // ============================================
+  const AD_INTERVAL_MS = 30 * 60 * 1000; // 30 menit dalam milliseconds
+  const AD_LAST_SHOWN_KEY = 'sani_ad_last_shown';
+
+  function canShowAd() {
+    const lastShown = localStorage.getItem(AD_LAST_SHOWN_KEY);
+    if (!lastShown) return true;
+    
+    const lastShownTime = parseInt(lastShown);
+    const now = Date.now();
+    const timePassed = now - lastShownTime;
+    
+    return timePassed >= AD_INTERVAL_MS;
+  }
+
+  function showAdModal() {
+    if (!canShowAd()) {
+      const timeLeft = AD_INTERVAL_MS - (Date.now() - parseInt(localStorage.getItem(AD_LAST_SHOWN_KEY)));
+      const minutesLeft = Math.ceil(timeLeft / 60000);
+      console.log(`Ad will appear in ${minutesLeft} minutes`);
+      return;
+    }
+
+    const modal = document.getElementById('adModal');
+    modal.classList.add('show');
+    localStorage.setItem(AD_LAST_SHOWN_KEY, Date.now().toString());
+    
+    // Update timer display
+    updateAdTimer();
+  }
+
+  function closeAdModal() {
+    const modal = document.getElementById('adModal');
+    modal.classList.remove('show');
+  }
+
+  function updateAdTimer() {
+    const lastShown = localStorage.getItem(AD_LAST_SHOWN_KEY);
+    if (lastShown) {
+      const nextShowTime = parseInt(lastShown) + AD_INTERVAL_MS;
+      const now = Date.now();
+      const timeLeft = nextShowTime - now;
+      
+      if (timeLeft > 0) {
+        const minutes = Math.floor(timeLeft / 60000);
+        const seconds = Math.floor((timeLeft % 60000) / 1000);
+        document.getElementById('adTimer').textContent = 
+          `Iklan berikutnya muncul dalam: ${minutes}m ${seconds}s`;
+      }
+    }
+  }
+
+  // Update timer setiap detik
+  setInterval(updateAdTimer, 1000);
+
+  // ============================================
+  // TRIGGER AD (contoh: setiap kali analisis)
+  // ============================================
+  function triggerAd() {
+    showAdModal();
+  }
+
+  // ============================================
+  // ORIGINAL CODE
+  // ============================================
   // Polyfill untuk browser lama
   if (!Array.prototype.includes) {
     Array.prototype.includes = function(searchElement) {
@@ -471,6 +617,10 @@
       toast('⚠️ Masukkan soal terlebih dahulu!', 'warn');
       return;
     }
+    
+    // TRIGGER AD SETIAP KALI ANALISIS
+    triggerAd();
+    
     const teks = soal.toLowerCase();
     let kategori, petunjuk, ekstra = '';
 
